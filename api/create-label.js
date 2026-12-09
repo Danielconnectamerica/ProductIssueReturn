@@ -471,6 +471,10 @@ module.exports = async (req, res) => {
         packaging_type: "package",
         weight: weightOz,
         weight_unit: "ounce",
+        length: 10,
+        width: 8,
+        height: 6,
+        dimension_unit: "inch",
       },
 
       advanced_options: {
