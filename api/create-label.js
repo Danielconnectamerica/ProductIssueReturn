@@ -17,6 +17,10 @@ const REFRESH_TOKEN = process.env.SERA_REFRESH_TOKEN;
 const SHEETS_WEBHOOK_URL =
   process.env.SHEETS_WEBHOOK_URL || "";
 
+// Separate Power Automate flow for engineering inspections.
+const ENGINEERING_WEBHOOK_URL =
+  process.env.ENGINEERING_WEBHOOK_URL || "";
+
 // Read instructions PDF if present in the repository
 const fs = require("fs");
 const path = require("path");
@@ -65,6 +69,47 @@ async function postToSheets(webhookUrl, payload) {
       error: String(error),
     };
   }
+}
+
+// A failure here must not invalidate an already-created USPS label.
+// Do not log the webhook URL, notes, or customer details.
+async function postToEngineering(payload) {
+  let result;
+  if (!ENGINEERING_WEBHOOK_URL) {
+    result = { ok: false, error: "Engineering webhook not configured" };
+  } else {
+    try {
+      const response = await fetch(ENGINEERING_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(12000),
+      });
+      // A 202 is accepted but not confirmed saved. Configure the flow
+      // to respond 200 only after the SharePoint item exists.
+      result = {
+        ok: response.ok,
+        status: response.status,
+        confirmed: response.status === 200,
+      };
+    } catch (error) {
+      result = {
+        ok: false,
+        error: error?.name === "TimeoutError" || error?.name === "AbortError"
+          ? "Engineering webhook timed out; save status unknown"
+          : "Engineering webhook request failed; save status unknown",
+      };
+    }
+  }
+  if (!result.ok || !result.confirmed) {
+    console.warn("Engineering logging not confirmed", {
+      requestId: payload.requestId,
+      trackingNumber: payload.trackingNumber,
+      status: result.status || null,
+      error: result.error || null,
+    });
+  }
+  return result;
 }
 
 async function getAccessToken() {
@@ -290,6 +335,24 @@ module.exports = async (req, res) => {
     // without creating a second SharePoint row.
     const skipLogging =
       body?.skipLogging === true;
+
+    const isEngineeringReturn =
+      String(body.returnPurpose || "").trim() === "Product Engineering Inspection";
+
+    // Mirror the engineering form's shipping safety block server-side.
+    // Other return workflows retain their existing behavior.
+    if (isEngineeringReturn && (
+      String(body.shippingSafety || "").trim() !==
+        "No known hazard – suitable for approved standard return process" ||
+      ["Battery overheating", "Battery swelling"].includes(
+        String(body.issueSubcategory || "").trim()
+      )
+    )) {
+      return json(res, 400, {
+        ok: false,
+        error: "Shipping safety review required. Standard return label blocked.",
+      });
+    }
 
     // Agent email used for CC when an email is sent.
     const agentEmail = String(
@@ -539,6 +602,7 @@ module.exports = async (req, res) => {
 
     // SharePoint logging is optional.
     let sheetsLogged = null;
+    let engineeringLogged = null;
 
     if (!skipLogging) {
       // Include email attachments only when the
@@ -662,11 +726,43 @@ module.exports = async (req, res) => {
         status: "Created",
       };
 
-      sheetsLogged =
-        await postToSheets(
-          SHEETS_WEBHOOK_URL,
-          sheetsPayload
-        );
+      // Keep the existing payload exactly as before. The separate engineering
+      // flow receives only inspection data and shared identifiers, no customer
+      // name/address/email/phone or PDF attachments.
+      const engineeringPayload = isEngineeringReturn ? {
+        requestId: sheetsPayload.request_id,
+        trackingNumber,
+        labelId: sheetsPayload.label_id,
+        returnDate: sheetsPayload.created_at_iso,
+        returnPurpose: String(body.returnPurpose || ""),
+        agentEmail,
+        caseId: String(body.caseId || ""),
+        deviceType: String(body.deviceType || ""),
+        deviceModel: String(body.deviceModel || ""),
+        deviceSerial,
+        deviceCondition: String(body.deviceCondition || ""),
+        issueCategory: String(body.issueCategory || ""),
+        issueSubcategory: String(body.issueSubcategory || ""),
+        affectedComponent: String(body.affectedComponent || ""),
+        failureFrequency: String(body.failureFrequency || ""),
+        physicalCondition: String(body.physicalCondition || ""),
+        failureVerification: String(body.failureVerification || ""),
+        troubleshootingStatus: String(body.troubleshootingStatus || ""),
+        returnContents: String(body.returnContents || ""),
+        shippingSafety: String(body.shippingSafety || ""),
+        weightOz,
+        returnReason,
+        inspectionNotes: String(body.inspectionNotes || ""),
+        inspectionStatus: "Awaiting Return",
+      } : null;
+
+      // Independent calls; no duplicate label creation or automatic retries.
+      [sheetsLogged, engineeringLogged] = await Promise.all([
+        postToSheets(SHEETS_WEBHOOK_URL, sheetsPayload),
+        engineeringPayload
+          ? postToEngineering(engineeringPayload)
+          : Promise.resolve(null),
+      ]);
     }
 
     if (finalLabelBase64) {
@@ -684,6 +780,8 @@ module.exports = async (req, res) => {
           finalLabelBase64,
 
         sheetsLogged,
+        engineeringLogged,
+        requestId: idempotencyKey,
 
         batteryFlag,
         containsBattery,
@@ -710,6 +808,8 @@ module.exports = async (req, res) => {
 
       raw: labelData,
       sheetsLogged,
+      engineeringLogged,
+      requestId: idempotencyKey,
     });
   } catch (error) {
     return json(res, 500, {
