@@ -221,7 +221,7 @@ function normalizeWeightOz(body) {
 
   if (
     Number.isFinite(oz) &&
-    (oz === 16 || oz === 32)
+    (oz === 16 || oz === 32 || oz === 64)
   ) {
     return oz;
   }
@@ -230,7 +230,7 @@ function normalizeWeightOz(body) {
 
   if (
     Number.isFinite(lbs) &&
-    (lbs === 1 || lbs === 2)
+    (lbs === 1 || lbs === 2 || lbs === 4)
   ) {
     return lbs * 16;
   }
@@ -346,11 +346,18 @@ module.exports = async (req, res) => {
         "No known hazard – suitable for approved standard return process" ||
       ["Battery overheating", "Battery swelling"].includes(
         String(body.issueSubcategory || "").trim()
-      )
+      ) || String(body.troubleshootingStatus || "").trim() === "Safety escalation required"
     )) {
       return json(res, 400, {
         ok: false,
         error: "Shipping safety review required. Standard return label blocked.",
+      });
+    }
+
+    if (isEngineeringReturn && ![16, 32, 64].includes(Number(body.weightOz))) {
+      return json(res, 400, {
+        ok: false,
+        error: "Unsupported packed shipment weight. Select 16, 32 or 64 ounces.",
       });
     }
 
@@ -471,10 +478,6 @@ module.exports = async (req, res) => {
         packaging_type: "package",
         weight: weightOz,
         weight_unit: "ounce",
-        length: 10,
-        width: 8,
-        height: 6,
-        dimension_unit: "inch",
       },
 
       advanced_options: {
