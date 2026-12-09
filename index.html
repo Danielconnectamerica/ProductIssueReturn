@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LifeLine Returns</title>
+  <title>Product Engineering | Inspection Returns</title>
 
   <style>
     body {
       font-family: Arial, sans-serif;
-      max-width: 650px;
-      margin: 40px auto;
+      background: #f3f6fa; color: #192b3e;
+      max-width: 850px;
+      margin: 28px auto;
       padding: 0 12px;
     }
 
@@ -51,6 +52,7 @@
 
     input,
     select,
+    textarea,
     button {
       width: 100%;
       padding: 10px;
@@ -60,7 +62,8 @@
     }
 
     input.error-field,
-    select.error-field {
+    select.error-field,
+    textarea.error-field {
       border: 2px solid red;
       background-color: #fff5f5;
     }
@@ -112,6 +115,28 @@
         grid-template-columns: 1fr 1fr;
       }
     }
+  
+    * { box-sizing: border-box; }
+    .header img { max-width: 200px; }
+    h2 { font-size: 28px; color: #123b62; }
+    .eyebrow { text-align: center; color: #526b83; font-size: 12px; font-weight: bold; letter-spacing: 1.6px; text-transform: uppercase; }
+    .section { background: white; border: 1px solid #dce4ed; border-radius: 12px; padding: 18px 22px 22px; margin: 16px 0; box-shadow: 0 2px 8px #16355308; }
+    .section h3 { margin: 0 0 4px; color: #123b62; font-size: 18px; }
+    .section p, small { color: #526478; font-size: 13px; line-height: 1.5; display: block; margin: 4px 0 8px; }
+    input, select, textarea { border: 1px solid #aebdca; border-radius: 6px; background: #fff; color: #192b3e; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #0055a5; outline-offset: 1px; }
+    textarea { resize: vertical; min-height: 100px; font-family: inherit; }
+    .notes-panel { margin-top: 20px; padding: 14px; background: #f4f8fc; border: 1px solid #dce4ed; border-radius: 8px; }
+    .notes-panel label { margin-top: 0; color: #123b62; }
+    #inspectionNotes { min-height: 260px; line-height: 1.5; }
+    .notes-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+    #notesCount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .warning { background: #fff4df; border: 1px solid #e2af55; border-radius: 8px; padding: 12px; font-size: 14px; line-height: 1.5; margin-top: 12px; color: #62400c; }
+    .checkline { display: flex; align-items: flex-start; gap: 9px; font-weight: normal; font-size: 14px; }
+    .checkline input { width: auto; margin-top: 2px; }
+    #submitBtn { padding: 14px; font-weight: bold; }
+    #message { overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 
@@ -121,13 +146,15 @@
     <img src="/Lifeline Logo.png" alt="Lifeline" />
   </div>
 
-  <h2>Generate a Return Label</h2>
+  <div class="eyebrow">Internal use · Product Engineering</div>
+  <h2>Device Inspection Returns</h2>
   <div class="muted">
-    This will generate a USPS return label for download.<br />
+    Request a device return for engineering inspection and generate a USPS label.<br />
     <b>If you enter a Customer Email</b>, an email will also be sent to the customer and CC the agent.
   </div>
 
   <form id="returnForm" novalidate>
+    <div class="section"><h3>01 · Customer & shipping information</h3><p>Enter the address from which the equipment will be returned.</p>
 
     <label>Full Name<span class="required-star">*</span></label>
     <input type="text" name="name" autocomplete="name" required />
@@ -235,6 +262,8 @@
       </div>
     </div>
 
+    </div>
+    <div class="section"><h3>02 · Equipment identification</h3><p>Identify the actual device being returned, not the replacement device.</p>
     <label>Device Type<span class="required-star">*</span></label>
     <select id="deviceType" name="deviceType" required>
       <option value="" selected disabled>Select your device…</option>
@@ -250,14 +279,36 @@
       <option value="Other" data-weight="2">Other — 2 lb</option>
     </select>
 
-    <label>Device Serial (Optional)</label>
-    <input type="text" name="deviceSerial" placeholder="Serial Number (optional)" />
 
-    <label>Return Reason (Optional)</label>
-    <input type="text" name="returnReason" placeholder="Reason (optional)" />
-
-    <button type="submit" id="submitBtn">Generate Return Label</button>
-    <div id="message"></div>
+    <div class="row two">
+      <div><label for="deviceModel">Exact model / version<span class="required-star">*</span></label><input id="deviceModel" name="deviceModel" list="modelSuggestions" required maxlength="100" placeholder="e.g. 7200C, Onyx Mini Wrist (V2)" /><datalist id="modelSuggestions"><option value="7200C"><option value="Assure 4G WL"><option value="Assure Slim 4G"><option value="Original Mini Wrist (V1)"><option value="Onyx Mini Wrist (V2)"><option value="Original Mini Neck (V1)"><option value="Onyx Mini Neck (V2)"><option value="OTG Micron"><option value="On the Go AT&T"><option value="On the Go Verizon"><option value="Unknown"></datalist><small>Use the device label where possible; enter Unknown if not identifiable. For 7200C or unlisted models, select Other above and verify package weight.</small></div>
+      <div><label for="deviceSerial">Device serial number<span class="required-star">*</span></label><input id="deviceSerial" name="deviceSerial" required maxlength="100" placeholder="Serial number" /><label class="checkline"><input type="checkbox" id="serialUnknown" /> Serial unavailable / unreadable</label></div>
+    </div>
+    <div class="row two">
+<div class="field"><label for="deviceCondition">Original fulfillment condition<span class="required-star">*</span></label><select id="deviceCondition" name="deviceCondition" required><option value="">Select…</option><option>New</option><option>Refurbished</option><option>Unknown</option></select></div><div><label for="caseId">Salesforce Case ID / number (optional)</label><input id="caseId" name="caseId" maxlength="100" placeholder="Case number or Salesforce record ID" /></div></div>
+    <div><label for="weightOz">Total packed shipment weight (oz)<span class="required-star">*</span></label><input type="number" id="weightOz" name="weightOz" required min="1" step="1" placeholder="Select a device type first" /><small>Pre-filled from the existing device defaults. Confirm or adjust for all equipment and packaging being returned (round up to a whole ounce).</small></div>
+    </div>
+    <div class="section"><h3>03 · Reported device issue</h3><p>Capture observed symptoms, not a confirmed engineering diagnosis.</p>
+    <div class="row two"><div class="field"><label for="issueCategory">Primary issue category<span class="required-star">*</span></label><select id="issueCategory" name="issueCategory" required><option value="">Select…</option><option>Battery &amp; Power</option><option>Charging</option><option>Pairing &amp; Supervision</option><option>Connectivity &amp; Signal</option><option>Alarm &amp; Emergency Button</option><option>Fall Detection</option><option>Audio &amp; Voice</option><option>Faults &amp; Device Errors</option><option>Physical Damage</option><option>Wearable &amp; Accessory Damage</option><option>Fit, Comfort &amp; Physical Design</option><option>GPS &amp; Location</option><option>Programming &amp; Configuration</option><option>Undetermined Device Issue</option></select></div><div class="field"><label for="issueSubcategory">Issue subcategory<span class="required-star">*</span></label><select id="issueSubcategory" name="issueSubcategory" required><option value="">Select…</option></select></div></div>
+    <div class="row two"><div class="field"><label for="affectedComponent">Affected component<span class="required-star">*</span></label><select id="affectedComponent" name="affectedComponent" required><option value="">Select…</option><option>Main device</option><option>Base station</option><option>Help button / Pendant</option><option>Internal battery</option><option>Replaceable battery</option><option>Charging dock</option><option>Charging cable</option><option>Power adapter</option><option>Wristband</option><option>Clasp / Fastener</option><option>Necklace / Lanyard</option><option>Belt clip</option><option>Speaker</option><option>Microphone</option><option>Display</option><option>Device housing</option><option>Charging contacts</option><option>Undetermined</option><option>Charging port</option><option>Other component</option></select></div><div class="field"><label for="failureFrequency">Failure frequency<span class="required-star">*</span></label><select id="failureFrequency" name="failureFrequency" required><option value="">Select…</option><option>Constant</option><option>Intermittent</option><option>One-time</option><option>Unknown</option></select></div></div>
+    <div class="row two"><div class="field"><label for="physicalCondition">Physical condition<span class="required-star">*</span></label><select id="physicalCondition" name="physicalCondition" required><option value="">Select…</option><option>No visible damage</option><option>Damaged</option><option>Normal wear</option><option>Unknown</option></select></div><div class="field"><label for="failureVerification">Failure verification<span class="required-star">*</span></label><select id="failureVerification" name="failureVerification" required><option value="">Select…</option><option>Customer reported</option><option>Remotely verified</option><option>Physically verified by staff</option><option>Unknown</option></select></div></div>
+    <div class="row two"><div class="field"><label for="troubleshootingStatus">Troubleshooting status<span class="required-star">*</span></label><select id="troubleshootingStatus" name="troubleshootingStatus" required><option value="">Select…</option><option>Completed – unresolved</option><option>Completed – resolved / inspection still requested</option><option>Unable to troubleshoot</option><option>Not attempted</option><option>Safety escalation required</option><option>Unknown</option></select></div><div class="field"><label for="returnContents">Equipment being returned<span class="required-star">*</span></label><select id="returnContents" name="returnContents" required><option value="">Select…</option><option>Main device only</option><option>Main device + charger / dock / adapter</option><option>Base station + help button</option><option>Help button / pendant only</option><option>Accessory only</option><option>Complete kit</option><option>Other / multiple components</option></select></div></div>
+    <div class="notes-panel">
+      <label for="inspectionNotes">Detailed Engineering Inspection Notes<span class="required-star">*</span></label>
+      <small id="notesHelp">Paste relevant Salesforce case notes or enter the full history in your own words. Include all observations, even if they do not fit the selected category.</small>
+      <textarea id="inspectionNotes" name="inspectionNotes" rows="10" required maxlength="10000" aria-describedby="notesHelp notesPrivacy notesCount" placeholder="Describe the customer complaint and device symptoms.&#10;&#10;Include, if known:&#10;• When the issue began and how often it occurs&#10;• Exact error messages, fault announcements or signals&#10;• Troubleshooting already performed and results&#10;• Steps to reproduce the problem&#10;• Other symptoms, accessories and components being returned&#10;• Relevant case references and what Product Engineering should investigate"></textarea>
+      <div class="notes-meta"><small id="notesPrivacy">Avoid customer medical details and unnecessary personal information.</small><small id="notesCount">0 / 10,000 characters</small></div>
+    </div>
+    <div id="priorityNotice" class="warning" hidden><strong>Priority safety issue:</strong> Follow the approved internal safety escalation process immediately. Do not delay customer support or replacement while waiting for engineering inspection.</div>
+    </div>
+    <div class="section"><h3>04 · Shipping safety screening</h3><p>Confirm whether the equipment is suitable for the standard return process.</p>
+<div class="field"><label for="shippingSafety">Suspected battery or electrical shipping hazard?<span class="required-star">*</span></label><select id="shippingSafety" name="shippingSafety" required><option value="">Select…</option><option>No known hazard – suitable for approved standard return process</option><option>Yes – suspected damage, swelling, overheating or other hazard</option><option>Unknown – needs shipping safety review</option></select></div><div id="shippingNotice" class="warning" hidden><strong>Standard label blocked.</strong> Contact the designated shipping safety team for approved handling instructions. Do not use this portal for this shipment until it is cleared under the appropriate process.</div>
+    </div>
+    <input type="hidden" name="returnReason" />
+    <input type="hidden" name="returnPurpose" value="Product Engineering Inspection" />
+    <button type="submit" id="submitBtn">Generate Inspection Return Label</button>
+    <div id="message" role="status" aria-live="polite"></div>
+    <button type="button" id="downloadSummary" hidden>Download inspection summary</button>
 
     <div class="box">
       <b>What happens next?</b>
@@ -265,6 +316,8 @@
         <li>A USPS return label will download as a PDF.</li>
         <li>If Customer Email is filled out, Power Automate will email the label + instructions.</li>
         <li>Agent Email is required and will be CC'd if the customer email is sent.</li>
+        <li>Download the inspection summary after label creation and send it to Product Engineering through the approved internal channel.</li>
+        <li>Confirm that the label destination is the engineering inspection address before use.</li>
       </ul>
     </div>
 
@@ -276,17 +329,188 @@
     const submitBtn = document.getElementById("submitBtn");
     const deviceSelect = document.getElementById("deviceType");
 
-    // Hidden weight (oz) sent to backend
-    const weightInput = document.createElement("input");
-    weightInput.type = "hidden";
-    weightInput.name = "weightOz";
-    form.appendChild(weightInput);
-
-    deviceSelect.addEventListener("change", function () {
+    const issueMap = {
+  "Battery & Power": [
+    "Battery not holding charge",
+    "Battery draining too quickly",
+    "Low battery warning",
+    "Device will not power on",
+    "Device randomly powers off",
+    "Battery overheating",
+    "Battery swelling"
+  ],
+  "Charging": [
+    "Device not charging",
+    "Intermittent charging",
+    "Charging dock not working",
+    "Damaged charging contacts",
+    "Damaged charging port",
+    "Charging cable defective",
+    "Power adapter defective",
+    "Device not seating properly in charger"
+  ],
+  "Pairing & Supervision": [
+    "Failed supervision",
+    "Button not paired",
+    "Unable to pair button",
+    "Intermittent button communication",
+    "Button out of range",
+    "Base station not recognizing button"
+  ],
+  "Connectivity & Signal": [
+    "No cellular signal",
+    "Weak cellular signal",
+    "Intermittent cellular connection",
+    "Landline connection failure",
+    "Device offline",
+    "Device unable to transmit signals"
+  ],
+  "Alarm & Emergency Button": [
+    "Emergency button unresponsive",
+    "Emergency button stuck",
+    "Emergency button requires excessive pressure",
+    "Device unable to complete test",
+    "Emergency signal not received",
+    "False emergency alarms",
+    "Delayed emergency signal"
+  ],
+  "Fall Detection": [
+    "False fall detection",
+    "Reported missed fall detection",
+    "Delayed fall detection alert",
+    "Fall detection feature not functioning"
+  ],
+  "Audio & Voice": [
+    "Speaker not working",
+    "Speaker volume too low",
+    "Microphone not working",
+    "Distorted audio",
+    "Intermittent audio",
+    "Two-way communication failure"
+  ],
+  "Faults & Device Errors": [
+    "Unit announcing fault",
+    "Repeated trouble signals",
+    "Repeated unexplained beeping",
+    "Unexpected voice announcements",
+    "Device freezing",
+    "Device repeatedly restarting",
+    "Indicator lights not functioning",
+    "Screen or display failure"
+  ],
+  "Physical Damage": [
+    "Cracked housing",
+    "Broken housing",
+    "Loose internal components",
+    "Damaged emergency button",
+    "Water or moisture damage",
+    "Corrosion",
+    "Excessive wear and tear",
+    "Device casing separating"
+  ],
+  "Wearable & Accessory Damage": [
+    "Broken wristband",
+    "Broken wristband clasp",
+    "Broken necklace or lanyard",
+    "Broken attachment point",
+    "Broken belt clip",
+    "Broken wearable adapter",
+    "Wristband repeatedly detaching"
+  ],
+  "Fit, Comfort & Physical Design": [
+    "Wristband too tight",
+    "Wristband too loose",
+    "Device too heavy",
+    "Device too bulky",
+    "Skin irritation",
+    "Difficult to put on or remove",
+    "Uncomfortable to wear",
+    "Difficulty accessing emergency button"
+  ],
+  "GPS & Location": [
+    "Incorrect location reported",
+    "Unable to obtain GPS location",
+    "Location not updating",
+    "Intermittent location reporting"
+  ],
+  "Programming & Configuration": [
+    "Device not programmed",
+    "Incorrect programming",
+    "Activation failure",
+    "Incorrect device configuration",
+    "Firmware update failure"
+  ],
+  "Undetermined Device Issue": [
+    "Unable to reproduce issue",
+    "Insufficient information",
+    "Multiple unexplained symptoms"
+  ]
+};
+    const weightInput = document.getElementById("weightOz");
+    const category = document.getElementById("issueCategory");
+    const subcategory = document.getElementById("issueSubcategory");
+    const safety = document.getElementById("shippingSafety");
+    const serial = document.getElementById("deviceSerial");
+    const serialUnknown = document.getElementById("serialUnknown");
+    const summaryButton = document.getElementById("downloadSummary");
+    const notesInput = document.getElementById("inspectionNotes");
+    const notesCount = document.getElementById("notesCount");
+    function updateNotesCount() {
+      notesCount.textContent = notesInput.value.length.toLocaleString("en-US") + " / " + notesInput.maxLength.toLocaleString("en-US") + " characters";
+    }
+    notesInput.addEventListener("input", updateNotesCount);
+    updateNotesCount();
+    let lastSummary = null;
+    let submitting = false;
+    const hazardous = new Set(["Battery overheating", "Battery swelling"]);
+    const priorityIssues = new Set(["Reported missed fall detection", "Delayed fall detection alert", "Fall detection feature not functioning", "Emergency signal not received", "Delayed emergency signal", "Emergency button unresponsive", "Emergency button stuck", "Device unable to complete test", "Device unable to transmit signals", "Battery overheating", "Battery swelling", "Two-way communication failure"]);
+    function updateSafety() {
+      const blocked = hazardous.has(subcategory.value) || (safety.value && !safety.value.startsWith("No known hazard"));
+      document.getElementById("shippingNotice").hidden = !blocked;
+      document.getElementById("priorityNotice").hidden = !(priorityIssues.has(subcategory.value) || form.elements.troubleshootingStatus.value === "Safety escalation required");
+      submitBtn.disabled = submitting || Boolean(blocked);
+      return !blocked;
+    }
+    function populateSubcategories() {
+      subcategory.replaceChildren(new Option("Select…", ""));
+      for (const item of issueMap[category.value] || []) subcategory.add(new Option(item, item));
+      subcategory.disabled = !category.value;
+      updateSafety();
+    }
+    category.addEventListener("change", populateSubcategories);
+    subcategory.addEventListener("change", updateSafety);
+    safety.addEventListener("change", updateSafety);
+    form.elements.troubleshootingStatus.addEventListener("change", updateSafety);
+    function updateSerial() {
+      if (serialUnknown.checked) { serial.value = "Unknown"; serial.readOnly = true; }
+      else { if (serial.value === "Unknown") serial.value = ""; serial.readOnly = false; }
+    }
+    serialUnknown.addEventListener("change", updateSerial);
+    function updateWeight() {
       const selected = deviceSelect.options[deviceSelect.selectedIndex];
-      const weightLbs = Number(selected.getAttribute("data-weight") || 2);
-      weightInput.value = String(weightLbs * 16);
+      weightInput.value = deviceSelect.value ? String(Number(selected.dataset.weight || 2) * 16) : "";
+    }
+    deviceSelect.addEventListener("change", updateWeight);
+    function inspectionSummary(data) {
+      return [
+        "Purpose: Product Engineering Inspection", "Device: " + data.deviceType,
+        "Exact model: " + data.deviceModel, "Serial: " + data.deviceSerial,
+        "Original fulfillment condition: " + data.deviceCondition, "Salesforce case: " + (data.caseId || "Not provided"),
+        "Category: " + data.issueCategory, "Subcategory: " + data.issueSubcategory,
+        "Affected component: " + data.affectedComponent, "Failure frequency: " + data.failureFrequency,
+        "Physical condition: " + data.physicalCondition, "Verification: " + data.failureVerification,
+        "Troubleshooting: " + data.troubleshootingStatus, "Return contents: " + data.returnContents,
+        "Shipping safety: " + data.shippingSafety, "Packed weight (oz): " + data.weightOz,
+        "Inspection details: " + data.inspectionNotes
+      ].join("\n");
+    }
+    summaryButton.addEventListener("click", () => {
+      if (!lastSummary) return;
+      const url = URL.createObjectURL(new Blob([lastSummary], {type: "text/plain;charset=utf-8"}));
+      const a = document.createElement("a"); a.href = url; a.download = "engineering-inspection-summary.txt";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
     });
+    populateSubcategories(); updateWeight();
 
     function escapeHtml(str) {
       return String(str)
@@ -298,7 +522,7 @@
     }
 
     function clearFieldErrors() {
-      const fields = form.querySelectorAll("input, select");
+      const fields = form.querySelectorAll("input, select, textarea");
       fields.forEach(f => f.classList.remove("error-field"));
     }
 
@@ -327,9 +551,25 @@
         }
       });
 
-      if (!weightInput.value) {
-        deviceSelect.classList.add("error-field");
-        if (!missing.includes("Device Type")) missing.push("Device Type");
+      if (!Number.isInteger(Number(weightInput.value)) || Number(weightInput.value) < 1) {
+        weightInput.classList.add("error-field");
+        if (!missing.includes("Total packed shipment weight (oz)")) missing.push("Valid total packed shipment weight (oz)");
+      }
+      if (!updateSafety()) {
+        messageDiv.className = "error";
+        messageDiv.textContent = "Standard return label blocked. Follow the approved shipping safety process.";
+        return false;
+      }
+      if (category.value && !(issueMap[category.value] || []).includes(subcategory.value)) {
+        subcategory.classList.add("error-field");
+        if (!missing.includes("Issue subcategory")) missing.push("Issue subcategory");
+      }
+
+      if (notesInput.value.length > notesInput.maxLength) {
+        notesInput.classList.add("error-field");
+        messageDiv.className = "error";
+        messageDiv.textContent = "Engineering inspection notes must be 10,000 characters or fewer.";
+        return false;
       }
 
       const customerEmailEl = form.querySelector('input[name="customerEmail"]');
@@ -397,12 +637,18 @@
 
       if (!validateForm()) return;
 
+      submitting = true;
       submitBtn.disabled = true;
+      summaryButton.hidden = true;
+      lastSummary = null;
       submitBtn.innerText = "Processing... Please wait";
 
       try {
         const formData = new FormData(form);
         const data = Object.fromEntries(formData.entries());
+        for (const key of Object.keys(data)) if (typeof data[key] === "string") data[key] = data[key].trim();
+        // Keep the legacy field populated as well as sending separate structured fields.
+        data.returnReason = data.issueCategory + " — " + data.issueSubcategory;
 
         const response = await fetch("/api/create-label", {
           method: "POST",
@@ -416,6 +662,8 @@
           throw new Error(result?.error || "Request failed");
         }
 
+        lastSummary = "USPS tracking: " + (result.trackingNumber || "Not returned by API") + "\n\n" + inspectionSummary(data);
+        summaryButton.hidden = false;
         if (result.labelData) {
           downloadBase64Pdf(result.labelData, result.filename || "return-label.pdf");
         }
@@ -425,7 +673,7 @@
 
         messageDiv.className = "success";
         messageDiv.innerHTML = `
-          Success! Your return label is downloading now.<br><br>
+          Success! ${result.labelData ? "Your return label is downloading now." : "The API accepted the request but did not return a PDF; verify label availability before retrying."}<br><br>
           ${result.trackingNumber ? "USPS Tracking: " + escapeHtml(result.trackingNumber) + "<br><br>" : ""}
           ${
             custEmail
@@ -436,14 +684,18 @@
         `;
 
         form.reset();
-        weightInput.value = "";
+        updateNotesCount();
+        updateSerial();
+        populateSubcategories();
+        updateWeight();
       } catch (err) {
         messageDiv.className = "error";
         messageDiv.innerHTML = "Error: " + escapeHtml(err.message);
       }
 
-      submitBtn.disabled = false;
-      submitBtn.innerText = "Generate Return Label";
+      submitting = false;
+      updateSafety();
+      submitBtn.innerText = "Generate Inspection Return Label";
     });
   </script>
 
