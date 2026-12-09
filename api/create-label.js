@@ -349,19 +349,10 @@ module.exports = async (req, res) => {
      * Lifeline America
      * 110 Southchase BLVD
      */
-    const customerName = String(
-      body.name || ""
-    ).trim();
-
-    const returnTo = {
-      ...RETURN_TO_BASE,
-
-      // Limit the destination name to 35 characters
-      // to reduce the risk of truncation or rejection.
-      name: customerName
-        ? `Return - ${customerName}`.slice(0, 35)
-        : "Return Warehouse",
-    };
+   const returnTo = {
+  ...RETURN_TO_BASE,
+  name: "Mike Tullo",
+};
 
     // Weight comes from the Vercel dropdown.
     const weightOz =
