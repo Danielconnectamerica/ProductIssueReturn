@@ -269,6 +269,8 @@
       <option value="" selected disabled>Select your device…</option>
       <option value="Cellular Assure / Mytrex" data-weight="2">Cellular Assure / Mytrex — 2 lb</option>
       <option value="Mytrex Landline" data-weight="2">Mytrex Landline — 2 lb</option>
+      <option value="7200" data-weight="4">7200 — 4 lb</option>
+      <option value="6900" data-weight="4">6900 — 4 lb</option>
       <option value="On the Go" data-weight="1">On the Go — 1 lb</option>
       <option value="OTG Micron" data-weight="1">OTG Micron — 1 lb</option>
       <option value="OTG Mini Neck" data-weight="1">OTG Mini Neck — 1 lb</option>
@@ -281,12 +283,12 @@
 
 
     <div class="row two">
-      <div><label for="deviceModel">Exact model / version<span class="required-star">*</span></label><input id="deviceModel" name="deviceModel" list="modelSuggestions" required maxlength="100" placeholder="e.g. 7200C, Onyx Mini Wrist (V2)" /><datalist id="modelSuggestions"><option value="7200C"><option value="Assure 4G WL"><option value="Assure Slim 4G"><option value="Original Mini Wrist (V1)"><option value="Onyx Mini Wrist (V2)"><option value="Original Mini Neck (V1)"><option value="Onyx Mini Neck (V2)"><option value="OTG Micron"><option value="On the Go AT&T"><option value="On the Go Verizon"><option value="Unknown"></datalist><small>Use the device label where possible; enter Unknown if not identifiable. For 7200C or unlisted models, select Other above and verify package weight.</small></div>
+      <div><label for="deviceModel">Exact model / version<span class="required-star">*</span></label><input id="deviceModel" name="deviceModel" list="modelSuggestions" required maxlength="100" placeholder="e.g. 7200C, Onyx Mini Wrist (V2)" /><datalist id="modelSuggestions"><option value="7200C"><option value="7200"><option value="6900"><option value="6900AT"><option value="Assure 4G WL"><option value="Assure Slim 4G"><option value="Original Mini Wrist (V1)"><option value="Onyx Mini Wrist (V2)"><option value="Original Mini Neck (V1)"><option value="Onyx Mini Neck (V2)"><option value="OTG Micron"><option value="On the Go AT&T"><option value="On the Go Verizon"><option value="Unknown"></datalist><small>Use the device label where possible; enter Unknown if not identifiable. For 7200-series or 6900-series equipment, select the corresponding device type above. For unlisted models, select Other and verify package weight.</small></div>
       <div><label for="deviceSerial">Device serial number<span class="required-star">*</span></label><input id="deviceSerial" name="deviceSerial" required maxlength="100" placeholder="Serial number" /><label class="checkline"><input type="checkbox" id="serialUnknown" /> Serial unavailable / unreadable</label></div>
     </div>
     <div class="row two">
 <div class="field"><label for="deviceCondition">Original fulfillment condition<span class="required-star">*</span></label><select id="deviceCondition" name="deviceCondition" required><option value="">Select…</option><option>New</option><option>Refurbished</option><option>Unknown</option></select></div><div><label for="caseId">Salesforce Case ID / number (optional)</label><input id="caseId" name="caseId" maxlength="100" placeholder="Case number or Salesforce record ID" /></div></div>
-    <div><label for="weightOz">Total packed shipment weight (oz)<span class="required-star">*</span></label><input type="number" id="weightOz" name="weightOz" required min="1" step="1" placeholder="Select a device type first" /><small>Pre-filled from the existing device defaults. Confirm or adjust for all equipment and packaging being returned (round up to a whole ounce).</small></div>
+    <div><label for="weightOz">Total packed shipment weight (oz)<span class="required-star">*</span></label><input type="number" id="weightOz" name="weightOz" required min="16" max="64" step="16" placeholder="Select a device type first" /><small>Pre-filled from the device defaults. Supported packed weights: 16, 32 or 64 oz (1, 2 or 4 lb). Confirm the selected weight covers all equipment and packaging; contact the shipping team if a different weight is needed.</small></div>
     </div>
     <div class="section"><h3>03 · Reported device issue</h3><p>Capture observed symptoms, not a confirmed engineering diagnosis.</p>
     <div class="row two"><div class="field"><label for="issueCategory">Primary issue category<span class="required-star">*</span></label><select id="issueCategory" name="issueCategory" required><option value="">Select…</option><option>Battery &amp; Power</option><option>Charging</option><option>Pairing &amp; Supervision</option><option>Connectivity &amp; Signal</option><option>Alarm &amp; Emergency Button</option><option>Fall Detection</option><option>Audio &amp; Voice</option><option>Faults &amp; Device Errors</option><option>Physical Damage</option><option>Wearable &amp; Accessory Damage</option><option>Fit, Comfort &amp; Physical Design</option><option>GPS &amp; Location</option><option>Programming &amp; Configuration</option><option>Undetermined Device Issue</option></select></div><div class="field"><label for="issueSubcategory">Issue subcategory<span class="required-star">*</span></label><select id="issueSubcategory" name="issueSubcategory" required><option value="">Select…</option></select></div></div>
@@ -301,9 +303,11 @@
     </div>
     <div id="priorityNotice" class="warning" hidden><strong>Priority safety issue:</strong> Follow the approved internal safety escalation process immediately. Do not delay customer support or replacement while waiting for engineering inspection.</div>
     </div>
-    <div class="section"><h3>04 · Shipping safety screening</h3><p>Confirm whether the equipment is suitable for the standard return process.</p>
-<div class="field"><label for="shippingSafety">Suspected battery or electrical shipping hazard?<span class="required-star">*</span></label><select id="shippingSafety" name="shippingSafety" required><option value="">Select…</option><option>No known hazard – suitable for approved standard return process</option><option>Yes – suspected damage, swelling, overheating or other hazard</option><option>Unknown – needs shipping safety review</option></select></div><div id="shippingNotice" class="warning" hidden><strong>Standard label blocked.</strong> Contact the designated shipping safety team for approved handling instructions. Do not use this portal for this shipment until it is cleared under the appropriate process.</div>
-    </div>
+    <label class="checkline" style="margin: 12px 4px;">
+      <input type="checkbox" id="shippingSafety" name="shippingSafety" value="No known hazard – suitable for approved standard return process" required />
+      <span>I confirm the equipment is suitable for the approved standard return process and has no known or suspected battery/electrical shipping hazard.</span>
+    </label>
+    <div id="shippingNotice" class="warning" hidden><strong>Standard label blocked.</strong> Contact the designated shipping safety team for approved handling instructions.</div>
     <input type="hidden" name="returnReason" />
     <input type="hidden" name="returnPurpose" value="Product Engineering Inspection" />
     <button type="submit" id="submitBtn">Generate Inspection Return Label</button>
@@ -465,7 +469,7 @@
     const hazardous = new Set(["Battery overheating", "Battery swelling"]);
     const priorityIssues = new Set(["Reported missed fall detection", "Delayed fall detection alert", "Fall detection feature not functioning", "Emergency signal not received", "Delayed emergency signal", "Emergency button unresponsive", "Emergency button stuck", "Device unable to complete test", "Device unable to transmit signals", "Battery overheating", "Battery swelling", "Two-way communication failure"]);
     function updateSafety() {
-      const blocked = hazardous.has(subcategory.value) || (safety.value && !safety.value.startsWith("No known hazard"));
+      const blocked = hazardous.has(subcategory.value) || form.elements.troubleshootingStatus.value === "Safety escalation required";
       document.getElementById("shippingNotice").hidden = !blocked;
       document.getElementById("priorityNotice").hidden = !(priorityIssues.has(subcategory.value) || form.elements.troubleshootingStatus.value === "Safety escalation required");
       submitBtn.disabled = submitting || Boolean(blocked);
@@ -539,10 +543,12 @@
 
       requiredFields.forEach(field => {
         const val = (field.value || "").trim();
-        if (!val) {
+        if (!val || (field.type === "checkbox" && !field.checked)) {
           field.classList.add("error-field");
 
-          if (field.name === "agentEmail") {
+          if (field.name === "shippingSafety") {
+            missing.push("Confirm equipment is suitable for the approved standard return process");
+          } else if (field.name === "agentEmail") {
             missing.push("Agent Email not filled out");
           } else {
             const label = field.previousElementSibling?.textContent?.replace("*", "").trim() || field.name;
@@ -551,9 +557,9 @@
         }
       });
 
-      if (!Number.isInteger(Number(weightInput.value)) || Number(weightInput.value) < 1) {
+      if (![16, 32, 64].includes(Number(weightInput.value))) {
         weightInput.classList.add("error-field");
-        if (!missing.includes("Total packed shipment weight (oz)")) missing.push("Valid total packed shipment weight (oz)");
+        if (!missing.includes("Total packed shipment weight (oz)")) missing.push("Supported packed shipment weight (16, 32 or 64 oz)");
       }
       if (!updateSafety()) {
         messageDiv.className = "error";
